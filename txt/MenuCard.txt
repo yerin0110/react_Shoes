@@ -1,0 +1,171 @@
+// App.jsx
+import { use, useState } from "react";
+import MenuCard from './components/MenuCard';
+import './App.css';
+
+import Americano from './assets/Americano.jpg';
+import CaffeLatte from './assets/CaffeLatte.jpg';
+import VanillaLatte from './assets/VanillaLatte.jpg';
+import WatermelonJuice from './assets/WatermelonJuice.png';
+import CheeseCake from './assets/CheeseCake.jpg';
+
+function App(){
+  const [name, setName]=useState('');
+  const [imgUrl, setImgUrl] = useState(Americano);
+  const [ingredients, setIngredients]=useState('원두');
+  const [stockAmount, setStockAmount]=useState('');
+
+  const [menuList, setMenuList]=useState([
+    {
+      id: 1,
+      name: '아메리카노',
+      imgUrl: Americano,
+      ingredients: '원두',
+      stockAmount: 80,
+      notice: '얼음 많이(샷 추가 주의)'
+    }
+  ]);
+
+  const addMenu=()=>{
+    if(!name || !stockAmount){
+      alert('상품명과 재고를 입력해주세요');
+      return;
+    }
+
+    const newMenu={
+      id: Date.now(),
+      name: name,
+      imgUrl: imgUrl,
+      ingredients: ingredients,
+      stockAmount: Number(stockAmount),
+      notice: ''
+    };
+
+    setMenuList([...menuList, newMenu]);
+    setName('');
+    setImgUrl(Americano);
+    setIngredients('원두');
+    setStockAmount('');
+  }
+
+  const deleteMenu=(targetId)=>{
+    setMenuList(menuList.filter((menu)=>menu.id !== targetId));
+  };
+
+  const updateNotice=(targetId, newNotice)=>{
+    setMenuList(menuList.map((menu)=>{
+      if(menu.id===targetId){
+        return{...menu, notice: newNotice};
+      }
+      return menu;
+    }))
+  }
+
+  return(
+    <div className="app_wrap">
+      <h2>☕ 카페 메뉴 & 재고 관리</h2>
+      <div className="menuPlus_box">
+        <input type="text"
+          className="name_input"
+          placeholder="메뉴명"
+          value={name}
+          onChange={(e=>setName(e.target.value))}
+        />
+        <select className="imgUrl_input" value={imgUrl} onChange={(e) => setImgUrl(e.target.value)}>
+          <option value={Americano}>☕아메리카노 이미지</option>
+          <option value={CaffeLatte}>☕카페라떼 이미지</option>
+          <option value={VanillaLatte}>☕바닐라라떼 이미지</option>
+          <option value={WatermelonJuice}>🍹주스 이미지</option>
+          <option value={CheeseCake}>🍰디저트 이미지</option>
+        </select>
+        <select className="ingredients_input" value={ingredients} onChange={(e) => setIngredients(e.target.value)}>
+          <option value="원두">원두</option>
+          <option value="우유">우유</option>
+          <option value="시럽">시럽</option>
+          <option value="수박">수박</option>
+          <option value="치즈">치즈</option>
+        </select>
+        <input type="number"
+          className="stockAmount_input"
+          placeholder="재고수량"
+          value={stockAmount}
+          onChange={(e=>setStockAmount(e.target.value))}
+        />
+        <button onClick={addMenu}>메뉴 등록</button>
+      </div>
+
+      <div className="menu_board">
+        {menuList.map((menu)=>(
+          <MenuCard
+            key={menu.id}
+            data={menu}
+            onDelete={deleteMenu}
+            onUpdateNotice={updateNotice}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default App;
+
+// App.css
+.app_wrap{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 50px 20px;
+  background-color: #fcf4eb;
+  min-height: 100vh;
+  font-family: sans-serif;
+}
+
+h2{
+  color: #492913;
+  margin-bottom: 30px;
+}
+
+.menuPlus_box{
+  display: flex;
+  gap: 10px;
+  margin-bottom: 40px;
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.menuPlus_box input, .menuPlus_box select{
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+}
+
+.name_input{ width: 180px; }
+.imgUrl_input{ width: 200px; }
+.ingredients_input{ width: 120px; }
+.stockAmount_input{ width: 70px; }
+
+.menuPlus_box button{
+  padding: 10px 20px;
+  background-color: #945125;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.menuPlus_box button:hover{
+  background-color: #804620;
+}
+
+.menu_board{
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 600px;
+}

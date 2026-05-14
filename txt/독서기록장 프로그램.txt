@@ -1,0 +1,390 @@
+﻿1. App.jsx (부모: 데이터와 입력창 관리)
+
+import { useState } from "react";
+import BookCard from './components/BookCard';
+import './App.css';
+
+function App() {
+  const [title, setTitle] = useState("");
+  const [imgUrl, setImgUrl] = useState("");
+  const [totalPages, setTotalPages] = useState("");
+
+  const [bookList, setBookList] = useState([
+    { 
+      id: 1, 
+      title: "어린 왕자", 
+      imgUrl: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=200", 
+      totalPages: 150, 
+      readPages: 45, 
+      review: "여우와의 대화가 참 따뜻하다." 
+    }
+  ]);
+
+  // 1. 책 추가하기
+  const addBook = () => {
+    if (!title || !totalPages) {
+      alert("책 제목과 총 페이지 수는 꼭 입력해주세요!");
+      return; 
+    }
+
+    const newBook = {
+      id: Date.now(),
+      title: title,
+      // 이미지를 안 넣으면 기본 책 이미지가 나오게 처리!
+      imgUrl: imgUrl || "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?q=80&w=200",
+      totalPages: Number(totalPages),
+      readPages: 0,
+      review: "" 
+    };
+
+    setBookList([...bookList, newBook]);
+    setTitle(""); setImgUrl(""); setTotalPages("");
+  };
+
+  // 2. 책 삭제하기
+  const deleteBook = (targetId) => {
+    setBookList(bookList.filter((book) => book.id !== targetId));
+  };
+
+  // 🌟 3. 진도율(페이지) 업데이트 함수
+  const updateReadPages = (targetId, readAmount) => {
+    setBookList(bookList.map((book) => {
+      if (book.id === targetId) {
+        // 기존 페이지에 오늘 읽은 양을 더하되, 총 페이지 수를 넘지 않게 막아줍니다.
+        const newReadPages = Math.min(book.totalPages, book.readPages + Number(readAmount));
+        return { ...book, readPages: newReadPages };
+      }
+      return book;
+    }));
+  };
+
+  // 🌟 4. 독후감 업데이트 함수
+  const updateReview = (targetId, newReview) => {
+    setBookList(bookList.map((book) => {
+      if (book.id === targetId) {
+        return { ...book, review: newReview };
+      }
+      return book;
+    }));
+  };
+
+  return (
+    <div className='app-wrap'>
+      <h2>📖 나의 독서 기록장</h2>
+      
+      <div className="input-box">
+        <input type="text" placeholder="책 제목" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input type="text" placeholder="이미지 URL (선택)" value={imgUrl} onChange={(e) => setImgUrl(e.target.value)} />
+        <input type="number" placeholder="총 페이지 수" value={totalPages} onChange={(e) => setTotalPages(e.target.value)} />
+        <button onClick={addBook}>등록하기</button>
+      </div>
+
+      <div className='book-board'>
+        {bookList.map((book) => (
+          <BookCard 
+            key={book.id} 
+            data={book} 
+            onDelete={deleteBook}
+            onUpdatePages={updateReadPages}
+            onUpdateReview={updateReview}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default App;
+
+2. BookCard.jsx
+
+import { useState } from "react";
+import "./BookCard.css";
+
+function BookCard({ data, onDelete, onUpdatePages, onUpdateReview }) {
+    // 🌟 수정 모드 관리 상태
+    const [isEditing, setIsEditing] = useState(false);
+    const [tempReview, setTempReview] = useState(data.review);
+    
+    // 오늘 읽은 페이지 입력을 위한 상태
+    const [addPageInput, setAddPageInput] = useState("");
+
+    // 퍼센트 계산하기 (소수점 버림)
+    const progressPercent = Math.floor((data.readPages / data.totalPages) * 100);
+
+    const handleSaveReview = () => {
+        onUpdateReview(data.id, tempReview);
+        setIsEditing(false); // 수정 완료 후 다시 텍스트 모드로!
+    };
+
+    const handleAddPages = () => {
+        if (!addPageInput) return;
+        onUpdatePages(data.id, addPageInput);
+        setAddPageInput(""); // 입력창 비우기
+    };
+
+    return (
+        <div className="book-card">
+            {/* 왼쪽: 책 표지 이미지 */}
+            <img src={data.imgUrl} alt="책 표지" className="book-cover" />
+            
+            {/* 오른쪽: 책 정보 및 컨트롤 */}
+            <div className="book-info">
+                <div className="title-area">
+                    <h3>{data.title}</h3>
+                    <button className="delete-btn" onClick={() => onDelete(data.id)}>삭제</button>
+                </div>
+
+                {/* 🌟 진도율 (Progress Bar) 구역 */}
+                <div className="progress-area">
+                    <div className="progress-text">
+                        <span>진도율: {progressPercent}%</span>
+                        <span>{data.readPages} / {data.totalPages} 쪽</span>
+                    </div>
+                    {/* 회색 배경 바 */}
+                    <div className="progress-bg">
+                        {/* 🌟 색칠되는 바 (width를 퍼센트 변수로 지정!) */}
+                        <div className="progress-fill" style={{ width: `${progressPercent}%` }}></div>
+                    </div>
+                    
+                    {/* 다 읽지 않았을 때만 페이지 추가 창 보이기 */}
+                    {data.readPages < data.totalPages && (
+                        <div className="add-page-box">
+                            <input 
+                                type="number" 
+                                placeholder="오늘 읽은 쪽수" 
+                                value={addPageInput} 
+                                onChange={(e) => setAddPageInput(e.target.value)} 
+                            />
+                            <button onClick={handleAddPages}>추가</button>
+                        </div>
+                    )}
+                </div>
+
+                {/* 🌟 독후감 수정 구역 */}
+                <div className="review-area">
+                    {isEditing ? (
+                        <div className="edit-box">
+                            <textarea 
+                                value={tempReview} 
+                                onChange={(e) => setTempReview(e.target.value)} 
+                                placeholder="어떤 내용이 인상 깊었나요?"
+                            />
+                            <button className="save-btn" onClick={handleSaveReview}>저장</button>
+                        </div>
+                    ) : (
+                        <div className="read-box">
+                            <p className="review-text">
+                                {data.review || "아직 작성된 독후감이 없습니다."}
+                            </p>
+                            <button className="edit-btn" onClick={() => setIsEditing(true)}>독후감 쓰기</button>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default BookCard;
+
+App.css
+
+.app-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 50px 20px;
+  background-color: #f7f9fc;
+  min-height: 100vh;
+  font-family: sans-serif;
+}
+
+h2 {
+  color: #2c3e50;
+  margin-bottom: 30px; 
+}
+
+.input-box {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 40px;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.input-box input {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+}
+
+.input-box button {
+  padding: 10px 20px;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.book-board {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 600px; /* 카드가 너무 넓어지지 않게 고정 */
+}
+
+BookCard.css
+
+.book-card {
+  /* 🌟 가로(Row) 배치의 핵심! */
+  display: flex;
+  flex-direction: row; 
+  gap: 20px;
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* 왼쪽 책 표지 */
+.book-cover {
+  width: 130px;
+  height: 190px;
+  object-fit: cover; /* 이미지가 찌그러지지 않게 꽉 채움 */
+  border-radius: 8px;
+  box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+}
+
+/* 오른쪽 책 정보 영역 (남은 공간을 모두 차지하도록 flex: 1) */
+.book-info {
+  flex: 1; 
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.title-area {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title-area h3 {
+ margin: 0; 
+ color: #333; 
+}
+
+.delete-btn {
+  background-color: #ff6b6b;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* 🌟 퍼센트 진행바 디자인 */
+.progress-area {
+  background-color: #f8f9fa;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  color: #555;
+  font-weight: bold;
+}
+
+.progress-bg {
+  width: 100%;
+  height: 12px;
+  background-color: #e9ecef;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.progress-fill {
+  height: 100%; 
+  background-color: #4caf50; 
+  transition: width 0.4s ease; /* 숫자가 바뀔 때 부드럽게 차오름 */
+}
+
+.add-page-box {
+  display: flex;
+  gap: 5px;
+}
+
+.add-page-box input {
+  width: 100px;
+  padding: 5px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.add-page-box button {
+  padding: 5px 10px;
+  background-color: #333;
+  color: white; border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* 독후감 디자인 */
+.review-area { margin-top: 5px; }
+
+.review-text {
+  background-color: #fff9db;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  margin: 0 0 10px 0;
+  color: #495057;
+  border-left: 4px solid #fcc419;
+}
+
+.edit-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px; 
+}
+
+.edit-box textarea {
+  width: 100%;
+  height: 80px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  resize: none;
+  font-family: inherit;
+}
+
+.edit-btn, .save-btn {
+  align-self: flex-end;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.edit-btn {
+  background-color: #e9ecef;
+  color: #495057; 
+}
+
+.save-btn {
+  background-color: #fcc419;
+  color: #333; 
+}

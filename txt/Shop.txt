@@ -1,0 +1,316 @@
+// Shop 정보
+
+55%
+65,000
+29,110
+쿠폰적용가
+[1만5천장 돌파✨] (국내제작)(얼굴광채템♥/7부소매 추가) 로이 리본 타이 소매 블라우스
+
+43%
+42,000
+24,070
+쿠폰적용가
+(S-2XL/숏&베이직&롱/3기장) 루엣 투핀턱 비조 세미 와이드 슬랙스
+
+48%
+45,000
+23,500
+쿠폰적용가
+[4만5천장 돌파✨] (국내제작)(MADE/3기장/S~L/여리핏♥) 로즐리 베이직 3기장 플레어 스커트
+
+43%
+30,000
+17,040
+쿠폰적용가
+[1000장 돌파✨] (국내제작)트렌디한 사각 플랩 체인 숄더백
+
+47%
+107,000
+56,900
+쿠폰적용가
+오브레 셔링 스웨이드 버클 미들부츠
+
+// App.jsx
+import { use, useState } from "react";
+import Shop from './components/Shop';
+import './App.css';
+
+import c1 from './assets/clothes1.gif'
+import c2 from './assets/clothes2.gif'
+import c3 from './assets/clothes3.gif'
+import c4 from './assets/clothes4.jpg'
+import c5 from './assets/clothes5.gif'
+
+function App(){
+  const [currentView, setCurrentView]=useState('shop');
+
+  const [loggedInUser, setLoggedInUser]=useState(null);
+
+  const [userDB, setUserDB]=useState([
+    { id: 'donggu', pw: '1234', name: '동구' },
+    { id: 'ryujjang', pw: '1234', name: '류짱' }
+  ]);
+
+  const [inputId, setInputId]=useState('');
+  const [inputPw, setInputPw]=useState('');
+  const [inputName, setInputName]=useState('');
+
+  const [shopName, setShopName]=useState('');
+  const [shopPrice, setPrice]=useState('');
+  const [shopSale, setShopSale]=useState('');
+  const [shopList, setShopList]=useState([
+    {
+      id: 1,
+      name: '로이 리본 타이 소매 블라우스',
+      imgUrl: c1,
+      price: 65000,
+      sale: 55,
+      isDone: false
+    },
+    {
+      id: 2,
+      name: '루엣 투핀턱 비조 세미 와이드 슬랙스',
+      imgUrl: c2,
+      price: 42000,
+      sale: 43,
+      isDone: false
+    },
+    {
+      id: 3,
+      name: '로즐리 베이직 3기장 플레어 스커트',
+      imgUrl: c3,
+      price: 45000,
+      sale: 48,
+      isDone: false
+    },
+    {
+      id: 4,
+      name: '사각 플랩 체인 숄더백',
+      imgUrl: c4,
+      price: 30000,
+      sale: 43,
+      isDone: false
+    },
+    {
+      id: 5,
+      name: '오브레 셔링 스웨이드 버클 미들부츠',
+      imgUrl: c5,
+      price: 107000,
+      sale: 47,
+      isDone: false
+    }
+  ]);
+
+  const handleSignUp=()=>{
+    if(!inputId || !inputPw || !inputName)
+      return alert('모든 칸을 채워주세요');
+    
+    const isExist=userDB.find((user)=>user.id===inputId);
+    if(isExist)
+      return alert('이미 존재하는 아이디입니다')
+    
+    const newUser={ id: inputId, pw: inputPw, name: inputName}
+    setUserDB([...userDB, newUser]);
+
+    alert('회원가입 성공! 로그인해주세요');
+    setInputId('');
+    setInputPw('');
+    setInputName('');
+    setCurrentView('login');
+  };
+
+  const handleLogin=()=>{
+    const user = userDB.find((u) => u.id === inputId);
+    if(!user){
+      alert('등록된 회원정보가 없습니다. 회원가입 또는 아이디를 확인해주세요');
+      return;
+    }
+
+    if(user.pw === inputPw){
+      setLoggedInUser(user);
+      setInputId('');
+      setInputPw('');
+      setCurrentView('shop');
+    }
+    else{
+      alert('비밀번호가 일치하지 않습니다.');
+    }
+  }
+
+  const handleLogout=()=>{
+    setLoggedInUser(null);
+    alert('로그아웃 되었습니다');
+  };
+
+  return(
+    <div className="app_wrap">
+      <header className="app_header">
+        <a href="shop"><h2>ATTRANGS</h2></a>
+        <div className="header_menu">
+          <span>BEST ITEMS</span>
+          {loggedInUser ? (
+              <button className="logout_btn" onClick={handleLogout}>LOGOUT</button>
+            ):(
+              <button className="login_btn" onClick={()=> setCurrentView('login')}>LOGIN</button>
+            )}
+        </div>
+      </header>
+        
+      {currentView === 'shop' && (
+        <div className="view_container">
+          <h3>BEST 5</h3>
+          <div className="shop_board">
+            {shopList.map((shop) => (
+              <Shop
+                key={shop.id}
+                data={shop}
+                isLoggedIn={loggedInUser !== null}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {currentView === 'login' && (
+        <div className="login_box">
+          <h3>LOGIN</h3>
+          <input type="text"
+            placeholder="ID"
+            value={inputId}
+            onChange={(e)=> setInputId(e.target.value)}
+          />
+          <input type="password"
+            placeholder="PASSWORD"
+            value={inputPw}
+            onChange={(e)=> setInputPw(e.target.value)}
+          />
+          <button className="primary_btn" onClick={handleLogin}>로그인</button>
+          <button className="text_btn" onClick={()=> setCurrentView('signUp')}>회원가입 하기</button>
+        </div>
+      )}
+
+      {currentView === 'signUp' && (
+        <div className="signUp_box">
+          <h3>JOIN US</h3>
+          <input type="text"
+            placeholder="ID"
+            value={inputId}
+            onChange={(e)=> setInputId(e.target.value)}
+          />
+          <input type="password"
+            placeholder="PASSWORD"
+            value={inputPw}
+            onChange={(e)=> setInputPw(e.target.value)}
+          />
+          <input type="text"
+            placeholder="NAME"
+            value={inputName}
+            onChange={(e)=> setInputName(e.target.value)}
+          />
+          <button className="primary_btn" onClick={handleSignUp}>가입하기</button>
+          <button className="cancel_btn" onClick={()=> setCurrentView('login')}>취소</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
+
+// App.css
+a{
+  text-decoration: none;
+}
+
+.app_wrap{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  font-family: sans-serif;
+}
+
+.app_header{
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+  box-sizing: border-box;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 40px;
+}
+
+.app_header h2{
+  margin: 0;
+  color: #6e482f;
+}
+
+.header_menu{
+  display: flex;
+  align-items: baseline;
+  gap: 15px;
+  font-weight: bold;
+}
+
+.login_btn, .logout_btn{
+  background: none;
+  color: #585d72;
+  border: none;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.view_container h3{
+  margin-bottom: 50px;
+  font-size: 27px;
+  font-weight: normal;
+}
+
+.shop_board{
+  width: 100%;
+  display: flex;
+  gap: 20px;
+}
+
+.login_box, .signUp_box{
+  width: 100%;
+  max-width: 400px;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.login_box h3, .signUp_box h3{
+  text-align: center;
+  margin-top: 100px;
+  color: #3e4150;
+  font-size: 25px;
+  font-weight: normal;
+}
+
+.login_box input, .signUp_box input{
+  padding: 15px;
+  border: 1px solid #ddd;
+  outline: none;
+}
+
+.primary_btn, .text_btn, .cancel_btn{
+  padding: 13px;
+  background-color: #333;
+  color: white;
+  border: none;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+
+.text_btn, .cancel_btn{
+  padding: 11px;
+  color: #333;
+  background-color: white;
+  border: 1px solid black;
+}

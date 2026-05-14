@@ -1,0 +1,883 @@
+// ProductCard 정보
+42%
+42,000
+24,410
+쿠폰적용가
+(S-2XL/숏&베이직&롱/3기장) 루엣 투핀턱 비조 세미 와이드 슬랙스
+
+50%
+50,000
+24,840
+쿠폰적용가
+[12만장 돌파✨] (국내제작)(SS버전/S~XL/벨트세트) 디토 바지안감 주름 미니 스커트
+
+44%
+110,000
+62,000
+쿠폰적용가
+(MADE/캐주얼/꾸안꾸♥) Petite Note No.24 포레나 아노락 후드 점퍼
+
+46%
+36,000
+19,440
+쿠폰적용가
+[15만장 돌파✨] (국내제작)(2가지넥/이태리코튼♥) 모네 라운드넥 V넥 니트 가디건
+
+46%
+26,000
+14,110
+쿠폰적용가
+(국내제작)(모달+쫀쫀스판/인생기본티/MD보장템♥) 로하츠 코튼 무지 크롭 반팔 티셔츠
+
+// App.jsx
+import { useState, useEffect } from "react";
+import ProductCard from './components/ProductCard';
+import './App.css';
+
+function App(){
+  const [currentView, setCurrentView]=useState('home');
+  const [selectedProduct, setSelectProduct]=useState(null);
+
+  // 회원 DB 세팅 (로컬 스토리지)
+  const savedUserDB=localStorage.getItem('userDB');
+  const initalUserDB=savedUserDB ? JSON.parse(savedUserDB) : [
+    { id: 'admin', pw: '1234', name: '최고 관리자'},
+    { id: 'donggu', pw: '1234', name: '동구'}
+  ];
+  const [userDB, setUserDB]=useState(initalUserDB);
+
+  // 상품 DB 세팅 (로컬 스토리지)
+  const savedProducts=localStorage.getItem('products');
+  const initialProducts=savedProducts ? JSON.parse(savedProducts) : [
+    {
+      id: 1,
+      name: '코튼 무지 크롭 반팔 티셔츠',
+      price: 26000,
+      imgUrl: 'https://atimg.sonyunara.com/files/attrangs/goods/169503/list1_69c82092ee2c8.gif'
+    },
+    {
+      id: 2,
+      name: '세미 와이드 슬랙스',
+      price: 42000,
+      imgUrl: 'https://atimg.sonyunara.com/files/attrangs/goods/169655/list13_69c6a4de19056.gif?v=1'
+    },
+    {
+      id: 3,
+      name: '바지안감 주름 미니 스커트',
+      price: 50000,
+      imgUrl: 'https://atimg.sonyunara.com/files/attrangs/goods/157577/list13_69a574e7a73e9.gif?v=1'
+    },
+    {
+      id: 4,
+      name: '아노락 후드 점퍼',
+      price: 110000,
+      imgUrl: 'https://atimg.sonyunara.com/files/attrangs/goods/169339/list1_69f19b9a55943.gif'
+    },
+    {
+      id: 5,
+      name: '라운드넥, V넥 니트 가디건',
+      price: 36000,
+      imgUrl: 'https://atimg.sonyunara.com/files/attrangs/goods/152153/list13_69d94152d1254.gif?v=1'
+    }
+  ];
+  const [products, setProducts]=useState(initialProducts);
+
+  // 로그인 상태 세팅 (로컬 스토리지)
+  const savedLoginUser=localStorage.getItem('loggedInUser');
+  const initialLoginUser=savedLoginUser ? JSON.parse(savedLoginUser) : null;
+  const [loggedInUser, setLoggedInUser]=useState(initialLoginUser);
+
+  // 데이터 자동 저장 (useEffect)
+  useEffect(()=> {
+    localStorage.setItem('userDB', JSON.stringify(userDB));
+  }, [userDB]);
+
+  useEffect(()=> {
+    localStorage.setItem('products', JSON.stringify(products));
+  }, [products]);
+
+  useEffect(()=> {
+    if(loggedInUser){
+      localStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
+    }
+    else{
+      localStorage.removeItem('loggedInUser');
+    }
+  }, [loggedInUser]);
+
+  // 입력창 상태 관리
+  const [inputId, setInputId]=useState('');
+  const [inputPw, setInputPw]=useState('');
+  const [inputName, setInputName]=useState('');
+
+  const [newProdName, setNewProdName]=useState('');
+  const [newProdPrice, setNewProdPrice]=useState('');
+  const [newProdImg, setNewProdImg]=useState('');
+
+  // 함수
+  const hadleSignup=()=>{
+    if(!inputId || !inputPw || !inputName){
+      return alert('정보를 모두 입력해주세요');
+    }
+    if(userDB.find((u)=> u.id === inputId)){
+      return alert('이미 존재하는 아이디입니다');
+    }
+
+    setUserDB([...userDB, { id: inputId, pw: inputPw, name: inputName}]);
+    alert('가입 완료! 로그인을 진행해주세요');
+
+    setInputId('');
+    setInputPw('');
+    setInputName('');
+    setCurrentView('login');
+  };
+
+  const handleLogin=()=>{
+    const user=userDB.find((u)=> u.id===inputId && u.pw===inputPw);
+    if(user){
+      setLoggedInUser(user);
+      setInputId('');
+      setInputPw('');
+
+      // 관리자 권한 체크 후 화면 이동
+      if(user.id==='admin'){
+        setCurrentView('admin');
+      }
+      else{
+        setCurrentView('home');
+      }
+    }
+    else{
+      alert('아이디 또는 비밀번호가 틀렸습니다')
+    }
+  };
+
+  const handleRequireLogin=()=>{
+    alert('회원특가를 보시려면 로그인이 필요합니다')
+    setCurrentView('login');
+  };
+
+  // 상품 추가 (관리자용)
+  const handleAddProduct=()=>{
+    if(!newProdName || ! newProdPrice){
+      return alert('상품명과 가격은 필수입니다')
+    }
+
+    const newProduct={
+      id: Date.now(),
+      name: newProdName,
+      price: Number(newProdPrice),
+      imgUrl: newProdImg || 'https://gctc.co.kr/wp-content/uploads/dp/bd/imgs/s/lg_s16188202085298_%EC%9D%B4%EB%AF%B8%EC%A7%80%EC%A4%80%EB%B9%84%EC%A4%91.jpg'
+    };
+
+    setProducts([...products, newProduct]);
+    alert('새 상품이 등록되었습니다');
+
+    setNewProdName('');
+    setNewProdPrice('');
+    setNewProdImg('');
+  };
+
+  // 상품 삭제 (관리자용)
+  const handleDeleteProduct=(targetId)=>{
+    setProducts(products.filter((p)=> p.id !== targetId));
+  };
+
+  // 팝업 열고 닫기
+  const openPopup=(product)=>{
+    setSelectProduct(product);
+  }
+
+  const closePopup=()=>{
+    setSelectProduct(null);
+  };
+
+  // 화면 렌더링
+  return(
+    <div className="app_wrap">
+      {/* 공통 상단 헤더 */}
+      <header className="mall_header">
+        <h1
+          className="logo"
+          onClick={()=> setCurrentView('home')}
+        >
+          ATTRANGS
+        </h1>
+        <nav className="top_nav">
+          <span className="nav_item" onClick={()=> setCurrentView('home')}>BEST ITEMS</span>
+
+          {/* 관라자에게만 보이는 상품 관리 메뉴 */}
+          {loggedInUser ?.id==='admin' && (
+            <span
+              className="nav_item admin_tag"
+              onClick={()=> setCurrentView('admin')}
+            >
+              ⚙ 상품 관리
+            </span>
+          )}
+
+          {loggedInUser ? (
+            <span
+              className="nav_item"
+              onClick={()=> {setLoggedInUser(null); setCurrentView('home');}}
+            >
+              LOGOUT
+            </span>
+          ): (
+            <span
+              className="nav_item"
+              onClick={()=> setCurrentView('login')}
+            >
+              LOGIN
+            </span>
+          )}
+        </nav>
+      </header>
+
+      {/* 메인 컨텐츠 */}
+      <main className="main_content">
+        {/* 메인 홈 화면 */}
+        {currentView==='home' && (
+          <div className="home_view">
+            <h2 className="section_title">BEST ITEMS</h2>
+            <div className="product_grid">
+              {products.map((product)=>(
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  isLoggedIn={loggedInUser !== null}
+                  onRequireLogin={handleRequireLogin}
+                  onOpenPopup={openPopup}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 로그인 화면 */}
+        {currentView==='login' && (
+          <div className="auth_container">
+            <h2 className="auth_title">MEMBER LOGIN</h2>
+            <input
+              type="text"
+              placeholder="ID"
+              value={inputId}
+              onChange={(e)=> setInputId(e.target.value)}
+              className="auth_input"
+            />
+            <input
+              type="password"
+              placeholder="PASSWORD"
+              value={inputPw}
+              onChange={(e)=> setInputPw(e.target.value)}
+              className="auth_input"
+            />
+            <button
+              className="auth_btn black_btn"
+              onClick={handleLogin}
+            >
+              로그인
+            </button>
+            <button
+              className="auth_btn white_btn"
+              onClick={()=> setCurrentView('signup')}
+            >
+              회원가입
+            </button>
+          </div>
+        )}
+
+        {/* 회원가입 화면 */}
+        {currentView==='signup' && (
+          <div className="auth_container">
+            <h2 className="auth_title">JOIN US</h2>
+            <input
+              type="text"
+              placeholder="ID"
+              value={inputId}
+              onChange={(e)=> setInputId(e.target.value)}
+              className="auth_input"
+            />
+            <input
+              type="password"
+              placeholder="PASSWORD"
+              value={inputPw}
+              onChange={(e)=> setInputPw(e.target.value)}
+              className="auth_input"
+            />
+            <input
+              type="text"
+              placeholder="NAME"
+              value={inputName}
+              onChange={(e)=> setInputName(e.target.value)}
+              className="auth_input"
+            />
+            <button
+              className="auth_btn black_btn"
+              onClick={handleLogin}
+            >
+              가입하기
+            </button>
+            <button
+              className="auth_btn white_btn"
+              onClick={()=> setCurrentView('login')}
+            >
+              취소
+            </button>
+          </div>
+        )}
+
+        {/* 관리자 전용 대시보드 */}
+        {currentView === "admin" && loggedInUser?.id === "admin" && (
+          <div className="admin_container">
+            <h2 className="admin_title">🛠 관리자 대시보드</h2>
+            {/* 새 상품 등록 */}
+            <div className="admin_input_box">
+              <h3>새 상품 등록하기</h3>
+              <input
+                type="text"
+                placeholder="상품명"
+                value={newProdName}
+                onChange={(e)=> setNewProdName(e.target.value)}
+              />
+              <input
+                type="number"
+                placeholder="가격(원)"
+                value={newProdPrice}
+                onChange={(e)=> setNewProdPrice(e.target.value)}
+              />
+              <input
+                type="text"
+                placeholder="이미지 URL 주소"
+                value={newProdImg}
+                onChange={(e)=> setNewProdImg(e.target.value)}
+              />
+              <button
+                className="add_prod_btn"
+                onClick={handleAddProduct}
+              >
+                상품 등록
+              </button>
+            </div>
+
+            {/* 상품 리스트 관리 */}
+            <div className="admin_list_box">
+              <h3>등록된 상품 관리</h3>
+              {products.map((product)=> (
+                <div key={product.id} className="admin_list_item">
+                  <img src={product.imgUrl} alt="썸네일" />
+                  <span>{product.name} ({product.price.toLocaleString()}원)</span>
+                  <button onClick={()=> handleDeleteProduct(product.id)}>삭제</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* 팝업(모달) 창 */}
+      {selectedProduct && (
+        <div className="modal_overlay" onClick={closePopup}>
+          <div className="modal_content" onClick={(e)=> e.stopPropagation()}>
+            <button className="close_btn" onClick={closePopup}>X</button>
+            <img
+              src={selectedProduct.imgUrl}
+              alt={selectedProduct.name}
+              className="modal_img"
+            />
+            <div className="modal_info">
+              <h2>{selectedProduct.name}</h2>
+              {loggedInUser ? (
+                <p className="modal_price sale">
+                  할인가: {(selectedProduct.price*0.9).toLocaleString()}원
+                </p>
+              ):(
+                <p className="modal_price">
+                  정가: {selectedProduct.price.toLocaleString()}원
+                </p>
+              )}
+              <button className="buy_final_btn">구매하기</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
+
+// App.css
+.app_wrap{
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  color: #333;
+}
+
+.mall_header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 50px;
+  border-bottom: 1px solid #eaeaea;
+  background-color: #fff;
+}
+
+.logo{
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.top_nav{
+  display: flex;
+  gap: 30px;
+}
+
+.nav_item{
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: color 0.3s;
+}
+
+.nav_item:hover{
+  color: #999;
+}
+
+.main_content{
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 60px 20px;
+}
+
+.home_view{
+  width: 100%;
+  max-width: 1200px;
+}
+
+.section_title{
+  text-align: center;
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  margin-bottom: 40px;
+}
+
+.product_grid{
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.auth_container{
+  width: 100%;
+  max-width: 350px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 50px;
+}
+
+.auth_title{
+  text-align: center;
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.auth_input{
+  padding: 15px;
+  font-size: 0.85rem;
+  outline: none;
+  transition: border 0.3s;
+}
+
+.auth_input:focus{
+  border-color: #333;
+}
+
+.auth_btn{
+  padding: 15px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  cursor: pointer;
+  border: 1px solid #333;
+  transition: all 0.3s;
+}
+
+.black_btn{
+  background-color: #333;
+  color: white;
+}
+
+.black_btn:hover{
+  background-color: #000;
+}
+
+.white_btn{
+  background-color: white;
+  color: #333;
+}
+
+.white_btn:hover{
+  background-color: #f5f5f5;
+}
+
+.modal_overlay{
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal_content{
+  background-color: white;
+  padding: 30px;
+  border-radius: 15px;
+  display: flex;
+  gap: 30px;
+  max-width: 700px;
+  position: relative;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp{
+  from{ transform: translateY(50px); opacity: 0; }
+  to{ transform: translateY(0); opacity: 1; }
+}
+
+.close_btn{
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  color: #999;
+}
+
+.modal_img{
+  width: 250px;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.modal_info{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+}
+
+.modal_info h2{
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.modal_price{
+  font-size: 1.2rem;
+  color: #555;
+}
+
+.modal_price.sale{
+  color: #e74c3c;
+  font-weight: bold;
+  font-size: 1.4rem;
+}
+
+.buy_final_btn{
+  padding: 15px 30px;
+  background-color: #333;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.admin_tag{
+  color: #e74c3c;
+  font-weight: 900;
+}
+
+.admin_container{
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.admin_input_box{
+  background-color: #f7f8fa;
+  padding: 30px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  border: 1px solid #ddd;
+}
+
+.admin_input_box h3{
+  margin: 0 0 10px 0;
+  color: #333;
+}
+
+.admin_input_box input{
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  outline: none;
+}
+
+.add_prod_btn{
+  padding: 15px;
+  background-color: #2980b9;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.admin_list_box{
+  background-color: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.admin_list_item{
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.admin_list_item img{
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.admin_list_item span{
+  flex: 1;
+  font-weight: bold;
+  color: #555;
+}
+
+.admin_list_item button{
+  padding: 8px 15px;
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+// ProductCard.jsx
+import './ProductCard.css';
+
+function ProductCard({product, isLoggedIn, onRequireLogin, onOpenPopup}){
+    const memberPrice=product.price*0.9;
+
+    return(
+        <div className="product_card">
+            <div className="img_box" onClick={()=> onOpenPopup(product)}>
+                <img src={product.imgUrl} alt={product.name} className='product_img'/>
+                <div className="hover_overlay">자세히 보기</div>
+            </div>
+
+            <div className="info_box">
+                <div className="product_name">{product.name}</div>
+                <div className="price_area">
+                    {isLoggedIn ? (
+                        <>
+                            <span className="original_price strike">
+                                {product.price.toLocaleString()}원
+                            </span>
+                            <span className="member_price">
+                                <span className="sale_tag">10%</span>
+                                {memberPrice.toLocaleString()}원
+                            </span>
+                        </>
+                    ):(
+                        <>
+                            <span className="original_price">
+                                {product.price.toLocaleString()}원
+                            </span>
+                            <button className="secret_sale_btn" onClick={onRequireLogin}>
+                                🔒 회원 특가 확인하기
+                            </button>
+                        </>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default ProductCard;
+
+// Shoes.css
+.product_card{
+    flex: 0 0 18.5%;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+}
+
+.img_box{
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+.product_img{
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.product_card:hover .product_img{
+    transform: scale(1.05);
+}
+
+.buy_hover_btn{
+    position: absolute;
+    bottom: -50px;
+    left: 0;
+    width: 100%;
+    padding: 15px 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    border: none;
+    font-weight: bold;
+    letter-spacing: 1px;
+    transition: bottom 0.3s ease;
+    cursor: pointer;
+}
+
+.product_card:hover .buy_hover_btn{
+    bottom: 0;
+}
+
+.info_box{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.product_name{
+    margin: 0;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.price_area{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.original_price{
+    font-size: 0.8rem;
+    color: #aaa;
+    text-decoration: line-through;
+}
+
+.member_price{
+    font-size: 1rem;
+    font-weight: bold;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.sale_tag{
+    color: #e74c3c;
+    font-size: 0.85rem;
+    font-weight: 900;
+}
+
+.img_box{
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    margin-bottom: 15px;
+    cursor: pointer;
+}
+
+.hover_overlay{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    letter-spacing: 2px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.img_box:hover .hover_overlay{
+    opacity: 1;
+}
+
+.secret_sale_btn{
+    margin-top: 5px;
+    padding: 8px 12px;
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    color: #555;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.secret_sale_btn:hover{
+    background-color: #e9ecef;
+}
+
+.original_price.strike{
+    font-size: 0.8rem;
+    color: #aaa;
+    text-decoration: line-through;
+}
+
+.original_price{
+    font-size: 0.95rem;
+    color: #333;
+    font-weight: bold;
+    text-decoration: none;
+}

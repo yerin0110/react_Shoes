@@ -1,0 +1,112 @@
+.shoes_card{
+    flex: 0 0 18.5%;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    margin-bottom: 50px;
+}
+
+.img_box{
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+}
+
+.shoes_img{
+    width: 100%;
+    /* aspect-ratio: 3/4; */
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.shoes_img:hover .shoes_img{
+    transform: scale(1.05);
+}
+
+.hover_overlay{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    letter-spacing: 2px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.img_box:hover .hover_overlay{
+    opacity: 1;
+}
+
+.info_box{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.shoes_name{
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #555;
+}
+
+.price_area{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.original_member_price{
+    font-size: 14px;
+    color: #aaa;
+    text-decoration: line-through;
+    text-align: left;
+}
+
+.member_price{
+    font-size: 17px;
+    font-weight: bold;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.sale_tag{
+    color: green;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.original_price{
+    font-size: 16px;
+    color: #333;
+    font-weight: bold;
+    text-align: left;
+    margin: 5px 0 7px 0;
+}
+
+.secret_sale_btn{
+    width: 100%;
+    margin-top: 5px;
+    padding: 5px 0;
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #555;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.secret_sale_btn:hover{
+    background-color: #e9ecef;
+}

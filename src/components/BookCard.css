@@ -1,0 +1,144 @@
+.book_card{
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.book_cover{
+    width: 130px;
+    height: 190px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.book_info{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.title_area{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.title_area h3{
+    margin: 0;
+    color: #333;
+}
+
+.delete_btn{
+    background-color: #ff6b6b;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.progress_area{
+    background-color: #f8f9fa;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.progress_text{
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    color: #555;
+    font: bold;
+}
+
+.progress_bg{
+    width: 100%;
+    height: 12px;
+    background-color: #e9ecef;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress_fill{
+    height: 100%;
+    background-color: #4caf50;
+    transition: width 0.4s ease;
+}
+
+.add_page_box{
+    display: flex;
+    gap: 5px;
+}
+
+.add_page_box input{
+    width: 100px;
+    padding: 5px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.add_page_box button{
+    padding: 5px 10px;
+    background-color: #333;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.review_area{
+    margin-top: 5px;
+}
+
+.review_text{
+    background-color: #fff9db;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    margin: 0 0 10px 0;
+    color: #495057;
+    border-left: 4px solid #fcc419;
+}
+
+.edit_box{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.edit_box textarea{
+    width: 100%;
+    height: 80px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    resize: none;
+    font-family: inherit;
+}
+
+.edit_btn, .save_btn{
+    align-self: flex-end;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.edit_btn{
+    background-color: #e9ecef;
+    color: #495057;
+}
+
+.save_btn{
+    background-color: #fcc419;
+    color: #495057;
+}

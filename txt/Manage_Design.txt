@@ -1,0 +1,96 @@
+// App.jsx
+import { useState } from "react";
+import Manage_Design from './components/Manage_Design';
+import './App.css';
+
+import p1 from './assets/p1.png';
+import p2 from './assets/p2.png';
+import p3 from './assets/p3.png';
+import p4 from './assets/p4.png';
+
+function App(){
+  const [price, setPrice]=useState('');
+  const [sale, setSale]=useState('');
+  const [color, setColor]=useState('');
+  const [notice, setNotice]=useState('');
+
+  const [productList, setProduct]=useState([
+    {
+      id: 1,
+      name: '바디랩 칫솔치약세트',
+      imgUrl: p1,
+      price: 38900,
+      sale: 36,
+      notice: '휴대용 여행용 대용량 케이스포함'
+    },
+    {
+      id: 2,
+      name: '바디랩 무소음 미니 선풍기',
+      imgUrl: p2,
+      price: 38900,
+      sale: 39,
+      notice: '책상 탁상용 무소음 BLDC 모터 무선'
+    },
+    {
+      id: 3,
+      name: '바디랩 알루미늄 샤워기 헤드',
+      imgUrl: p3,
+      price: 38900,
+      sale: 51,
+      notice: '2중필터 잔류염소 99.9% 차단'
+    },
+    {
+      id: 4,
+      name: '바디랩 메모리폼 베개',
+      imgUrl: p4,
+      price: 38900,
+      sale: 51,
+      notice: '친환경 경추베개 거북목 일자목'
+    }
+  ])
+
+  const updatePrice=(targetId, newPrice)=>{
+    setProduct(productList.map((product)=>{
+      if(product.id===targetId) {
+        return{...product, price: newPrice};
+      }
+      return product;
+    }));
+  };
+
+  const updateSale=(targetId, newSale) => {
+    setProduct(productList.map((product)=>{
+      if(product.id===targetId) {
+        return{...product, sale: newSale};
+      }
+      return product;
+    }));
+  };
+
+  const updateNotice=(targetId, newNotice)=>{
+    setProductList(productList.map((product)=>{
+      if(product.id===targetId) {
+        return{...product, notice: newNotice};
+      }
+      return product;
+    }));
+  }
+
+  return(
+    <div className="product_board">
+      {productList.map((product) => (
+        <Manage_Design
+          key={product.id}
+          data={product}
+          onUpdatePrice={updatePrice}
+          onUpdateSale={updateSale}
+          onUpdateNotice={updateNotice}
+        />
+      ))}
+    </div>
+  )
+}
+
+export default App;
+
+// App.css

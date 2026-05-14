@@ -1,0 +1,84 @@
+.member_card{
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    border-left: 5px solid #1642a0;
+}
+
+.member_contnet{
+
+}
+
+.info{
+    display: flex;
+    gap: 5px;
+    margin-bottom: 7px;
+}
+
+.info p{
+    font-size: 16px;
+}
+
+.info span{
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.edit_mode{
+    display: flex;
+    gap: 10px;
+}
+
+.edit_mode select, .edit_mode input{
+    width: 130px;
+    padding: 5px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    outline: none;
+}
+
+.edit_mode input{
+    padding: 7px;
+}
+
+.admin_actions{
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+    align-self: flex-end;
+}
+
+.edit_btn, .save_btn{
+    background-color: #1286f3;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.edit_btn:hover, .save_btn:hover{
+    background-color: #0078e9;
+}
+
+.save_btn{
+    margin-top: 7px;
+}
+
+.delete_btn{
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.delete_btn:hover{
+    background-color: #e63521;
+}

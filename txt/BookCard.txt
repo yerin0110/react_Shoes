@@ -1,0 +1,158 @@
+// App.jsx
+import { useState } from "react";
+import BookCard from './components/BookCard';
+import './App.css';
+
+function App(){
+  const [title, setTitle]=useState('');
+  const [imgUrl, setImgUrl]=useState('');
+  const [totalPages, setTotalPages]=useState('');
+
+  const [bookList, setBookList]=useState([
+    {
+      id: 1,
+      title: '어린왕자',
+      imgUrl: 'https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9788932917245.jpg',
+      totalPages: 132,
+      readPages: 45,
+      review: '여우와의 대화가 참 따뜻하다'
+    }
+  ]);
+
+  // 책 추가하기
+  const addBook=()=>{
+    if(!title || !totalPages){
+      alert('책 제목과 총 페이지 수는 꼭 입력해주세요');
+      return;
+    }
+
+    const newBook={
+      id: Date.now(),
+      title: title,
+      imgUrl: imgUrl || 'https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/2001769001350.jpg',
+      totalPages: Number(totalPages),
+      readPages: 0,
+      review: ''
+    };
+
+    setBookList([...bookList, newBook]);
+    setTitle('');
+    setImgUrl('');
+    setTotalPages('');
+  }
+
+  // 책 삭제하기
+  const deleteBook=(targetId)=>{
+    setBookList(bookList.filter((book)=>book.id !== targetId));
+  }
+
+  // 책 진도율 표시하기
+  const updateReadPages=(targetId, readAmount)=>{
+    setBookList(bookList.map((book)=>{
+
+      // 기존 페이지에 읽은 양 더하기, 총 페이지 수 넘지 않기
+      if(book.id === targetId){
+        const newReadPages=Math.min(book.totalPages, book.readPages+Number(readAmount));
+        return{...book, readPages: newReadPages};
+      }
+      return book;
+    }))
+  }
+
+  // 독후감 업데이트
+  const updateReview=(targetId, newReview)=>{
+    setBookList(bookList.map((book)=>{
+      if(book.id === targetId){
+        return{...book, review: newReview};
+      }
+      return book;
+    }))
+  }
+
+  return(
+    <div className="app_wrap">
+      <h2>📖 나의 독서 기록장</h2>
+
+      <div className="input_box">
+        <input type="text"
+          placeholder="책 제목"
+          value={title}
+          onChange={(e)=>setTitle(e.target.value)} />
+        <input type="text"
+          placeholder="이미지 URL (선택)"
+          value={imgUrl}
+          onChange={(e)=>setImgUrl(e.target.value)} />
+        <input type="number"
+          placeholder="총 페이지 수"
+          value={totalPages}
+          onChange={(e)=>setTotalPages(e.target.value)} />
+      <button onClick={addBook}>등록하기</button>
+      </div>
+
+      <div className="book_board">
+        {bookList.map((book)=>(
+          <BookCard 
+            key={book.id}
+            data={book}
+            onDelete={deleteBook}
+            onUpdatePages={updateReadPages}
+            onUpdateReview={updateReview}  
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default App;
+
+// App.css
+.app_wrap{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 50px 20px;
+  background-color: #f7f9fc;
+  min-height: 100vh;
+  font-family: sans-serif;
+}
+
+h2{
+  color: #2c3e50;
+  margin-bottom: 30px;
+}
+
+.input_box{
+  display: flex;
+  gap: 10px;
+  margin-bottom: 40px;
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.input_box input{
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+}
+
+.input_box button{
+  padding: 10px 20px;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.book_board{
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 600px;
+}

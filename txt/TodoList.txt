@@ -1,0 +1,437 @@
+// App.jsx
+import { use, useState } from "react";
+import TodoList from './components/TodoList';
+import './App.css';
+
+function App(){
+  // 화면 전환 ('todo' | 'login' | 'signup')
+  const [currentView, setCurrentView]=useState('todo');
+
+  // 로그인 상태 관리 (null이면 손님, 이름이 있으면 관리자)
+  const [loggedInUser, setLoggedInUser]=useState(null);
+
+  // 가짜 회원 DB
+  const [userDB, setUserDB]=useState([
+    { id: 'donggu', pw: '1234', name: '동구' },
+    { id: 'ryujjang', pw: '1234', name: '류짱' }
+  ]);
+
+  // 회원가입 및 로그인용 입력 상태
+  const [inputId, setInputId]=useState('');
+  const [inputPw, setInputPw]=useState('');
+  const [inputName, setInputName]=useState('');
+
+  // 할일 데이터 관리
+  const [todoText, setTodoText]=useState('');
+  const [todoList, setTodoList]=useState([
+    { id: 1, text: '리액트 투두리스트 관리자모드 만들기', isDone: false}
+  ]);
+
+  // ===================[ 권한 및 라우팅 함수 ]==================
+  const handleSignUp=()=>{
+    if(!inputId || !inputPw || !inputName)
+      return alert('모든 칸을 채워주세요');
+    
+    const isExist=userDB.find((user)=>user.id===inputId);
+    if(isExist)
+      return alert('이미 존재하는 아이디입니다')
+    
+    const newUser={ id: inputId, pw: inputPw, name: inputName}
+    setUserDB([...userDB, newUser]);
+
+    alert('회원가입 성공! 로그인해주세요');
+    setInputId('');
+    setInputPw('');
+    setInputName('');
+    setCurrentView('login');  // 가입 끝나면 로그인 화면으로 이동
+  };
+
+  // 로그인
+  const handleLogin=()=>{
+    const user=userDB.find((u)=> u.id===inputId && u.pw===inputPw);
+    if(user){
+      setLoggedInUser(user);
+      setInputId('');
+      setInputPw('');
+      setCurrentView('todo');
+    }
+    else{
+      alert('아이디나 비밀번호가 틀렸습니다');
+    }
+  };
+
+  const handleLogout=()=>{
+    setLoggedInUser(null);
+    alert('로그아웃 되었습니다');
+  };
+
+  // ===================[ 투두리스트 함수 ]==================
+  const addTodo=()=>{
+    if(!todoText) return;
+    const newTodo={ id: Date.now(), text: todoText, isDone: false};
+    setTodoList([...todoList, newTodo]);
+    setTodoText('');
+  };
+
+  const deleteTodo=(targetId)=>{
+    setTodoList(todoList.filter((todo)=> todo.id !== targetId));
+  };
+
+  // 화면 렌더링
+  return(
+    <div className="app_wrap">
+      <header className="app_header">
+        <h2>✅ 모두의 할 일 관리</h2>
+        <div className="auth_menu">
+          {loggedInUser ? (
+            <>
+              <span className="welcome_msg">{loggedInUser.name}관리자님 환영합니다</span>
+              <button className="logout_btn" onClick={handleLogout}>로그아웃</button>
+            </>
+          ):(
+            <button className="login_nav_btn" onClick={()=> setCurrentView('login')}>관리자 로그인</button>
+          )}
+        </div>
+      </header>
+
+      {/* 채널1: 투두 리스트 화면 */}
+      {currentView==='todo' && (
+        <div className="view_container">
+          <div className="input_box">
+            <input type="text"
+              placeholder="새로운 할 일을 입력하세요 (누구나 가능)"
+              value={todoText}
+              onChange={(e)=> setTodoText(e.target.value)}
+            />
+            <button className="add_btn" onClick={addTodo}>등록</button>
+          </div>
+
+          <div className="todo_board">
+            {todoList.map((todo)=>(
+              <TodoList
+                key={todo.id}
+                data={todo}
+                onDelete={deleteTodo}
+                isLoggedIn={loggedInUser !== null}  // 관리자인지 아닌지 구별
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 채널2: 로그인 화면 */}
+      {currentView === 'login' && (
+        <div className="auth_box">
+          <h3>🔐 관리자 로그인</h3>
+          <input type="text"
+            placeholder="아이디"
+            value={inputId}
+            onChange={(e)=> setInputId(e.target.value)}
+          />
+          <input type="password"
+            placeholder="비밀번호"
+            value={inputPw}
+            onChange={(e)=> setInputPw(e.target.value)}
+          />
+          <button className="primary_btn" onClick={handleLogin}>로그인</button>
+
+          <div className="auth_links">
+            <span>아직 회원이 아니신가요?</span>
+            <button className="text_btn" onClick={()=> setCurrentView('signUp')}>회원가입 하기</button>
+            <button className="text_btn" onClick={()=> setCurrentView('todo')}>메인으로 돌아가기</button>
+          </div>
+        </div>
+      )}
+
+      {/* 채널3: 회원가입 화면 */}
+      {currentView === 'signUp' && (
+        <div className="auth_box">
+          <h3>📝 관리자 등록 (회원가입)</h3>
+          <input type="text"
+            placeholder="원하는 아이디"
+            value={inputId}
+            onChange={(e)=> setInputId(e.target.value)}
+          />
+          <input type="password"
+            placeholder="비밀번호"
+            value={inputPw}
+            onChange={(e)=> setInputPw(e.target.value)}
+          />
+          <input type="text"
+            placeholder="당신의 이름"
+            value={inputName}
+            onChange={(e)=> setInputName(e.target.value)}
+          />
+          <button className="primary_btn" onClick={handleSignUp}>가입하기</button>
+          <button className="text_btn mt_10" onClick={()=> setCurrentView('login')}>뒤로 가기</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default App;
+
+// App.css
+.app_wrap{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #f4f7f6;
+  min-height: 100vh;
+  font-family: sans-serif;
+}
+
+.app_header{
+  width: 100%;
+  background-color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  margin-bottom: 40px;
+  box-sizing: border-box;
+}
+
+.app_header h2{
+  margin: 0;
+  color: #2c3e50;
+}
+
+.auth_menu{
+  display: flex;
+  align-items: baseline;
+  gap: 15px;
+}
+
+.welcome_msg{
+  font-weight: bold;
+  color: #16a058;
+}
+
+.login_nav_btn{
+  background-color: #34495e;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.logout_btn{
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.view_container{
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.input_box{
+  width: 100%;
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  margin-bottom: 30px;
+  display: flex;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.input_box input{
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px ;
+  outline: none;
+}
+
+.add_btn{
+  padding: 0 20px;
+  background-color: #16a058;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.todo_board{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.auth_box{
+  width: 100%;
+  max-width: 400px;
+  background-color: white;
+  padding: 40px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  box-sizing: border-box;
+}
+
+.auth_box h3{
+  text-align: center;
+  margin: 0 0 20px 0;
+  color: #2c3e50;
+}
+
+.auth_box input{
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+}
+
+.primary_btn{
+  padding: 12px;
+  background-color: #2980b9;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.auth_links{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: #7f8c8d;
+}
+
+.text_btn{
+  background: none;
+  border: none;
+  color: #2980b9;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.mt_10{
+  margin-top: 10px;
+}
+
+// TodoList.jsx
+import { useState } from "react";
+import './TodoList.css';
+
+function TodoList({data, onDelete, isLoggedIn}){
+    const [isEditing, setIsEditing]=useState(false);
+    const [tempText, setTempText]=useState(data.text);
+    const [finalText, setFinalText]=useState(data.text);
+
+    const handleSave=()=>{
+        setFinalText(tempText);
+        setIsEditing(false);
+    };
+
+    return(
+        <div className="todo_item">
+            <div className="todo_content">
+                {isEditing ? (
+                    <div className="edit_mode">
+                        <input type="text"
+                            value={tempText}
+                            onChange={(e)=> setTempText(e.target.value)}
+                        />
+                        <button className="save_btn" onClick={handleSave}>완료</button>
+                    </div>
+                ):(
+                    <span className="todo_text">{finalText}</span>
+                )}
+            </div>
+
+            {isLoggedIn && !isEditing && (
+                <div className="admin_actions">
+                    <button className="edit_btn" onClick={()=> setIsEditing(true)}>수정</button>
+                    <button className="delete_btn" onClick={()=> onDelete(data.id)}>삭제</button>
+                </div>
+            )}
+        </div>
+    )
+}
+
+export default TodoList;
+
+// TodoList.css
+.todo_item{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    border-left: 5px solid #16a085;
+}
+
+.todo_content{
+    flex: 1;
+}
+
+.todo_text{
+    font-size: 14px;
+    color: #34495e;
+    font-weight: 500;
+}
+
+.edit_mode{
+    display: flex;
+    gap: 10px;
+}
+
+.edit_mode input{
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    outline: none;
+}
+
+.admin_actions{
+    display: flex;
+    gap: 8px;
+}
+
+.edit_btn, .save_btn{
+    background-color: #f39c12;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.delete_btn{
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}

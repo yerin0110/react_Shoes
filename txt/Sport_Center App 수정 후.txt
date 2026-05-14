@@ -1,0 +1,429 @@
+// App.jsx
+import { use, useState } from "react";
+import Member from './components/SportCenter';
+import './App.css';
+
+import logo from './assets/logo_home.png'
+
+function App(){
+  const [currentView, setCurrentView]=useState('member');
+
+  const[loggedInUser, setLoggedInUser]=useState(null);
+
+  const [userDB, setUserDB]=useState([
+    { id: 'donggu', pw: '1234', name: '동구' },
+    { id: 'ryujjang', pw: '1234', name: '류짱' }
+  ]);
+
+  const [inputId, setInputId]=useState('');
+  const [inputPw, setInputPw]=useState('');
+  const [inputName, setInputName]=useState('');
+  
+  const [memberName, setMemberName]=useState('');
+  const [memberSprot, setMemberSprot]=useState('종목');
+  const [memberJoin, setMemberJoin]=useState('');
+  const [memberList, setMemberList]=useState([
+    {
+      id: 1,
+      name: '김철수',
+      sport: '수영',
+      join: '2026.04.05',
+      pay: '매월 7일',
+      isDone: false
+    },
+    {
+      id: 2,
+      name: '김철수',
+      sport: '테니스',
+      join: '2026.05.05',
+      pay: '매월 7일',
+      isDone: false
+    }
+  ]);
+
+  const handleSignUp=()=>{
+    if(!inputId || !inputPw || !inputName)
+      return alert('모든 칸을 채워주세요');
+    
+    const isExist=userDB.find((user)=>user.id===inputId);
+    if(isExist)
+      return alert('이미 존재하는 아이디입니다')
+    
+    const newUser={ id: inputId, pw: inputPw, name: inputName}
+    setUserDB([...userDB, newUser]);
+
+    alert('회원가입 성공! 로그인해주세요');
+    setInputId('');
+    setInputPw('');
+    setInputName('');
+    setCurrentView('login');
+  };
+
+  const handleLogin=()=>{
+    const user=userDB.find((u)=> u.id===inputId && u.pw===inputPw);
+    if(user){
+      setLoggedInUser(user);
+      setInputId('');
+      setInputPw('');
+      setCurrentView('member');
+    }
+    else{
+      alert('아이디나 비밀번호가 틀렸습니다');
+    }
+  };
+
+  const handleLogout=()=>{
+    setLoggedInUser(null);
+    alert('로그아웃 되었습니다');
+  };
+
+  const addMember=()=>{
+    if(!memberName || !memberSprot || !memberJoin) return;
+    const newMember={
+      id: Date.now(),
+      name: memberName,
+      sport: memberSprot,
+      join: memberJoin,
+      isDone: false
+    };
+
+    setMemberList([...memberList, newMember]);
+    setMemberName('');
+    setMemberSprot('');
+    setMemberJoin('');
+  };
+
+  const deleteMember=(targetId)=>{
+    setMemberList(memberList.filter((member)=> member.id !== targetId));
+  };
+
+  return(
+    <div className="app_wrap">
+      <div className="top_bar"></div>
+      <header className="app_header">
+        <a href="member"><img src={logo} alt="로고" /></a>
+        <div className="auth_menu">
+          {loggedInUser ? (
+            <>
+              <span className="welcome_msg">{loggedInUser.name}관리자님 환영합니다</span>
+              <button className="logout_btn" onClick={handleLogout}>로그아웃</button>
+            </>
+          ):(
+            <div className="top_menu">
+              <div className="login_btn" onClick={()=> setCurrentView('login')}>로그인</div>
+              <div className="signUp_btn" onClick={()=> setCurrentView('signUp')}>회원가입 하기</div>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {currentView==='member' && (
+        <div className="view_container">
+          <div className="input_box">
+            <input type="text"
+              placeholder="회원 이름"
+              value={memberName}
+              onChange={(e)=> setMemberName(e.target.value)}
+            />
+            <select className="sport_input" value={memberSprot} onChange={(e) => setMemberSprot(e.target.value)}>
+              <option value="종목">=== 종목 ===</option>
+              <option value="수영">수영</option>
+              <option value="휘트니스">휘트니스</option>
+              <option value="요가">요가</option>
+              <option value="테니스">테니스</option>
+              <option value="탁구">탁구</option>
+              <option value="배드민턴">배드민턴</option>
+            </select>
+            <input type="date"
+              placeholder="가입일"
+              value={memberJoin}
+              onChange={(e)=> setMemberJoin(e.target.value)}
+            />
+            <button className="add_btn" onClick={addMember}>등록</button>
+          </div>
+
+          <div className="member_board">
+            {memberList.map((member)=>(
+              <Member
+                key={member.id}
+                data={member}
+                onDelete={deleteMember}
+                isLoggedIn={loggedInUser !== null}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {currentView === 'login' && (
+        <div className="auth_box">
+          <h3>로그인</h3>
+          <div className="login_box">
+            <div className="login_main">
+              <div className="login_input">
+                <input type="text"
+                  placeholder="아이디"
+                  value={inputId}
+                  onChange={(e)=> setInputId(e.target.value)}
+                />
+                <input type="password"
+                  placeholder="비밀번호"
+                  value={inputPw}
+                  onChange={(e)=> setInputPw(e.target.value)}
+                />
+              </div>
+              <button className="primary_btn" onClick={handleLogin}>로그인</button>
+            </div>
+
+            <div className="auth_links">
+              <button className="text_btn" onClick={()=> setCurrentView('signUp')}>회원가입 하기</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {currentView === 'signUp' && (
+        <div className="signup_box">
+          <h3>관리자 등록 (회원가입)</h3>
+            <div className="signup_input">
+              <input type="text"
+              placeholder="원하는 아이디"
+              value={inputId}
+              onChange={(e)=> setInputId(e.target.value)}
+            />
+            <input type="password"
+              placeholder="비밀번호"
+              value={inputPw}
+              onChange={(e)=> setInputPw(e.target.value)}
+            />
+            <input type="text"
+              placeholder="당신의 이름"
+              value={inputName}
+              onChange={(e)=> setInputName(e.target.value)}
+            />
+            <button className="primary_btn" onClick={handleSignUp}>가입하기</button>
+            </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default App;
+
+// App.css
+.app_wrap{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: aliceblue;
+  min-height: 100vh;
+  font-family: 'Noto Sans KR', tahoma, sans-serif, dotum, gulim;
+  position: relative;
+}
+
+.top_bar{
+  width: 100%;
+  height: 40px;
+  background-color: #066eb3;
+}
+
+.app_header{
+  width: 100%;
+  background-color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  margin-bottom: 40px;
+  box-sizing: border-box;
+}
+
+.app_header h2{
+  margin: 0;
+  color: #2c3e50;
+}
+
+.auth_menu{
+  display: flex;
+  align-items: baseline;
+  gap: 15px;
+}
+
+.welcome_msg{
+  font-weight: bold;
+  color: #16a058;
+}
+
+.top_menu{
+  width: fit-content;
+  line-height: 40px;
+  gap: 15px;
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 20px;
+}
+
+.login_btn, .signUp_btn{
+  background: none;
+  border: none;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.login_btn:hover, .signUp_btn:hover{
+  text-decoration: underline;
+}
+
+.logout_btn{
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.logout_btn:hover{
+    background-color: #e63521;
+}
+
+.view_container{
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.input_box{
+  width: 100%;
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  margin-bottom: 30px;
+  display: flex;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.input_box input, .input_box select{
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px ;
+  outline: none;
+}
+
+.add_btn{
+  padding: 0 20px;
+  background-color: #2980b9;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.add_btn:hover{
+  background-color: #066eb3;
+}
+
+.member_board{
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.auth_box, .signup_box{
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.auth_box h3, .signup_box h3{
+  text-align: center;
+  margin: 0 0 20px 0;
+  color: #2c3e50;
+}
+
+.login_box, .signup_input{
+  width: 100%;
+  background-color: white;
+  border-radius: 15px;
+  padding: 40px;
+  box-sizing: border-box;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.login_main{
+  width: 100%;
+  display: flex;
+  gap: 15px;
+}
+
+.login_input{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.login_input input, .signup_input input{
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+}
+
+.signup_input{
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.primary_btn{
+  padding: 12px;
+  background-color: #2980b9;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.primary_btn:hover{
+  background-color: #066eb3;
+}
+
+.auth_links{
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.text_btn{
+  background-color: white;
+  color: #2980b9;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.text_btn:hover{
+  color: #054f81;
+}
+
+.mt_10{
+  margin-top: 10px;
+}

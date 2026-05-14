@@ -1,0 +1,149 @@
+.menu_card{
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    padding: 30px;
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.menu_cover{
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #ebe4dc;
+}
+
+.menu_info{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.name_area{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ebe4dc;
+    padding-bottom: 10px;
+}
+
+.name_area h3{
+    margin: 0;
+    color: #444;
+}
+
+.del_btn{
+    background-color: #ff4848;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    font-size: 14px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.del_btn:hover{
+    background-color: #ff3636;
+}
+
+.leftover_area{
+    background-color: #f8f9fa;
+    padding: 10px;
+    border-radius: 7px;
+}
+
+.leftover_area p{
+    font-size: 17px;
+}
+
+.leftover_bg{
+    width: 100%;
+    height: 10px;
+    background-color: #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 10px;
+    margin-left: 2px;
+}
+
+.leftover_fill{
+    height: 100%; 
+    background-color: #1aa121;
+}
+
+.leftover_area span{
+    font-size: 15px;
+    float: right;
+    margin-top: 5px;
+    color: #888;
+}
+
+.notice_area{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.notice_area span{
+    color: #804620;
+    font-weight: 500;
+}
+
+.edit_box{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.edit_box textarea{
+    width: 95%;
+    height: 80px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    resize: none;
+    font-family: inherit;
+}
+
+.notice_box{
+    
+}
+
+.notice_text{
+    background-color: #f7e7d0;
+    padding: 10px;
+    border-radius: 7px;
+    font-size: 17px;
+    margin-bottom:  10px;
+    color: #804620;
+}
+
+.edit_btn, .save_btn{
+    align-self: flex-end;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.edit_btn{
+    background-color: #eee;
+    color: #555;
+}
+
+.edit_btn:hover{
+    background-color: #dedede;
+}
+
+.save_btn{
+  background-color: #d1852f;
+  color: white; 
+}
+
+.save_btn:hover{
+    background-color: #ce7613;
+}

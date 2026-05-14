@@ -1,0 +1,58 @@
+.todo_item{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    border-left: 5px solid #16a085;
+}
+
+.todo_content{
+    flex: 1;
+}
+
+.todo_text{
+    font-size: 14px;
+    color: #34495e;
+    font-weight: 500;
+}
+
+.edit_mode{
+    display: flex;
+    gap: 10px;
+}
+
+.edit_mode input{
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    outline: none;
+}
+
+.admin_actions{
+    display: flex;
+    gap: 8px;
+}
+
+.edit_btn, .save_btn{
+    background-color: #f39c12;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.delete_btn{
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
